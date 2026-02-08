@@ -1,0 +1,50 @@
+{% extends 'Login/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="userhome-container">
+    <h1>Hello, {{ user.username }} 👋</h1>
+    <p>Welcome to your home page!</p>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">Logout</button>
+    </form>
+</div>
+
+<style>
+.userhome-container {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    text-align: center;
+    width: 400px;
+    margin: 50px auto; /* centers it without breaking the layout */
+}
+
+.userhome-container h1 {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.userhome-container p {
+    color: #555;
+    margin-bottom: 30px;
+}
+
+.logout-btn {
+    background-color: #ff4747;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.logout-btn:hover {
+    background-color: #e03e3e;
+}
+</style>
+{% endblock %}

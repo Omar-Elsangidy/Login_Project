@@ -1,0 +1,13 @@
+{% extends 'Login/base.html' %}
+{% block content %}
+<div class="container text-center mt-5">
+  <h2>Welcome, {{ user.username }} 👋</h2>
+  <p>Choose where you want to go:</p>
+
+  <div class="mt-4">
+    <a href="{% url 'UserHome' %}" class="btn btn-primary me-2">🏠 User Home</a>
+    <a href="{% url 'view_data' %}" class="btn btn-secondary">📊 Admin Analytics</a>
+    <a href="/admin/" class="btn btn-outline-dark ms-2">Django Admin</a>
+  </div>
+</div>
+{% endblock %}
