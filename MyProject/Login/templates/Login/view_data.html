@@ -93,28 +93,12 @@
               // Skip entries where the data point is 0
               if(item==0) continue;
               
-              // Determine start date based on the label
+              // Determine start date and enddate based on the label
               let itemDate = rawGanttLabels_[i];
               let StartDate = new Date(itemDate);
-              let EndDate
-
-              // Look ahead to find the next valid (non-zero) data point to determine the EndDate
-              var NextIndex=-1;
-              for(j=i+1; j<rawGanttData_.length;j++){
-                if(rawGanttData_[j]==0)continue;
-                NextIndex=j;
-                break;
-              }
-              
-              // If a subsequent valid date is found, use it as the EndDate
-              if(NextIndex<rawGanttData_.length&&NextIndex!=-1){
-                EndDate= new Date(rawGanttLabels_[NextIndex]);
-              }
-              // If this is the last valid date, default the EndDate to 1 day after the StartDate
-              else{ 
-                EndDate= new Date(StartDate);
+              let EndDate = new Date(StartDate);
                 EndDate.setDate(EndDate.getDate() + 1);
-                }
+              
 
               // Push the formatted row into our array
               chart_rows.push([
