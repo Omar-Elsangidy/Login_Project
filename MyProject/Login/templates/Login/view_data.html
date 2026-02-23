@@ -64,9 +64,13 @@
         <div id="gantt_chart_{{ forloop.counter }}"></div>
         <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
         <script type="text/javascript">
+          // Load the specific 'gantt' package
           google.charts.load('current', {'packages':['gantt']});
+          // Set a callback to run when the library is loaded
           google.charts.setOnLoadCallback(drawChart{{ forloop.counter }});
+          
           function drawChart{{ forloop.counter }}() {
+            // Define the structure of the data table required by Google Gantt Charts
             var data = new google.visualization.DataTable();
             data.addColumn('string', 'Task ID');
             data.addColumn('string', 'Task Name');
@@ -76,56 +80,70 @@
             data.addColumn('number', 'Duration');
             data.addColumn('number', 'Percent Complete');
             data.addColumn('string', 'Dependencies');
+            
+            // Inject raw data and labels from Django view
             const rawGanttData_ = {{ data|safe }};
             const rawGanttLabels_ = {{ labels|safe }};
             
             chart_rows = [];
             
+            // Loop through the data to build the rows for the Gantt chart
             for(i=0; i< rawGanttData_.length;i++){
               let item = rawGanttData_[i];
+              // Skip entries where the data point is 0
               if(item==0) continue;
+              
+              // Determine start date based on the label
               let itemDate = rawGanttLabels_[i];
               let StartDate = new Date(itemDate);
-              let EndDate;
+              let EndDate
 
+              // Look ahead to find the next valid (non-zero) data point to determine the EndDate
               var NextIndex=-1;
               for(j=i+1; j<rawGanttData_.length;j++){
                 if(rawGanttData_[j]==0)continue;
                 NextIndex=j;
                 break;
               }
+              
+              // If a subsequent valid date is found, use it as the EndDate
               if(NextIndex<rawGanttData_.length&&NextIndex!=-1){
                 EndDate= new Date(rawGanttLabels_[NextIndex]);
               }
+              // If this is the last valid date, default the EndDate to 1 day after the StartDate
               else{ 
                 EndDate= new Date(StartDate);
                 EndDate.setDate(EndDate.getDate() + 1);
                 }
 
-              
-
+              // Push the formatted row into our array
               chart_rows.push([
-                "id_" + i,
-                "{{selected_column}}",
-                String(item),
-                StartDate,
-                EndDate,
-                null,
-                100,
-                null
+                "id_" + i,                   // Task ID
+                "{{selected_column}}",       // Task Name
+                String(item),                // Resource (used for coloring/grouping)
+                StartDate,                   // Start Date
+                EndDate,                     // End Date
+                null,                        // Duration (null because start/end dates are provided)
+                100,                         // Percent Complete (hardcoded to 100)
+                null                         // Dependencies
               ]);
             }
 
+            // Handle edge case where no valid rows were generated (e.g., all data was 0)
             if (chart_rows.length == 0) {
             var container = document.getElementById('gantt_chart_{{ forloop.counter }}');
             container.innerHTML = '<p class="text-muted">No valid data found for this selection.</p>';
             container.style.height = "50px";
-            return; 
+            return; // Exit the function early so the chart doesn't attempt to draw empty data
             }
 
+            // Add the processed rows to the DataTable
             data.addRows(chart_rows);
+            
+            // Instantiate and draw the chart
             var chart = new google.visualization.Gantt(document.getElementById('gantt_chart_{{ forloop.counter }}'));
             var options = {
+            // Dynamically calculate height based on number of items to prevent squishing
             height: rawGanttData_.length * 40 + 50,
             gantt: { trackHeight: 30 }
             };
@@ -135,6 +153,7 @@
         </script>
       {% endif %}
     {% endfor %}
+    
   {% elif start_date and end_date %}
     <p>Please select a column and chart type(s) to visualize the filtered data.</p>
   {% else %}
